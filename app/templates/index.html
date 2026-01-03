@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Link Resolver</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#0a0f24,#000);}
+.glow{position:absolute;width:500px;height:500px;background:#00ffe1;filter:blur(200px);opacity:.15;top:-200px;left:50%;transform:translateX(-50%);}
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);}
+.fade{animation:fade .8s;}
+@keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;}}
+</style>
+</head>
+
+<body class="text-white">
+
+<div class="glow"></div>
+
+<div class="min-h-screen flex flex-col items-center justify-center px-4">
+  <div class="glass rounded-2xl p-8 w-full max-w-2xl text-center fade">
+
+    <h1 class="text-4xl font-bold text-cyan-400 mb-3">Smart Link Resolver</h1>
+    <p class="text-gray-300 mb-6">Paste any short, tracking or affiliate link and get the real clean readable content instantly.</p>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input id="url" type="text" placeholder="Paste any short link here..." class="flex-1 rounded-lg px-4 py-3 text-black focus:outline-none">
+      <button onclick="resolve()" class="bg-cyan-400 hover:bg-cyan-300 text-black font-semibold px-6 py-3 rounded-lg transition">Resolve</button>
+    </div>
+
+    <div id="result" class="hidden mt-8 text-left fade">
+      <p class="text-sm text-gray-400 mb-1">Final URL</p>
+      <p id="final_url" class="text-cyan-300 break-all mb-4"></p>
+
+      <p class="text-sm text-gray-400 mb-1">Title</p>
+      <p id="title" class="mb-4"></p>
+
+      <p class="text-sm text-gray-400 mb-1">Clean Content Preview</p>
+      <div id="content" class="text-gray-300 text-sm leading-relaxed max-h-48 overflow-auto border border-white/10 rounded-lg p-3"></div>
+    </div>
+
+  </div>
+
+  <p class="text-xs text-gray-500 mt-6">© 2026 Ajay Kumar Mahto • Smart Resolver SaaS</p>
+</div>
+
+<script>
+function resolve(){
+  const url=document.getElementById("url").value;
+  if(!url) return alert("Paste a URL first!");
+
+  fetch("/resolve/?url="+encodeURIComponent(url))
+    .then(r=>r.json())
+    .then(d=>{
+      document.getElementById("final_url").innerText=d.final_url;
+      document.getElementById("title").innerText=d.title;
+      document.getElementById("content").innerText=d.content.slice(0,500)+"...";
+      document.getElementById("result").classList.remove("hidden");
+    })
+}
+</script>
+
+</body>
+</html>
